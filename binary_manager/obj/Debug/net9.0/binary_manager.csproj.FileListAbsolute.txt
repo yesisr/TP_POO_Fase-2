@@ -1,0 +1,11 @@
+/Users/user/Documents/github/TP_POO_Fase-2/binary_manager/bin/Debug/net9.0/binary_manager.deps.json
+/Users/user/Documents/github/TP_POO_Fase-2/binary_manager/bin/Debug/net9.0/binary_manager.dll
+/Users/user/Documents/github/TP_POO_Fase-2/binary_manager/bin/Debug/net9.0/binary_manager.pdb
+/Users/user/Documents/github/TP_POO_Fase-2/binary_manager/obj/Debug/net9.0/binary_manager.GeneratedMSBuildEditorConfig.editorconfig
+/Users/user/Documents/github/TP_POO_Fase-2/binary_manager/obj/Debug/net9.0/binary_manager.AssemblyInfoInputs.cache
+/Users/user/Documents/github/TP_POO_Fase-2/binary_manager/obj/Debug/net9.0/binary_manager.AssemblyInfo.cs
+/Users/user/Documents/github/TP_POO_Fase-2/binary_manager/obj/Debug/net9.0/binary_manager.csproj.CoreCompileInputs.cache
+/Users/user/Documents/github/TP_POO_Fase-2/binary_manager/obj/Debug/net9.0/binary_manager.dll
+/Users/user/Documents/github/TP_POO_Fase-2/binary_manager/obj/Debug/net9.0/refint/binary_manager.dll
+/Users/user/Documents/github/TP_POO_Fase-2/binary_manager/obj/Debug/net9.0/binary_manager.pdb
+/Users/user/Documents/github/TP_POO_Fase-2/binary_manager/obj/Debug/net9.0/ref/binary_manager.dll

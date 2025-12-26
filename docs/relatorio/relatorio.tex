@@ -1,0 +1,252 @@
+\documentclass[a4paper, 12pt]{report}
+\usepackage[portuguese]{babel}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{graphicx}
+\usepackage{url}
+\usepackage{float}
+\usepackage{listings}
+\usepackage{xcolor}
+\usepackage{caption}
+\usepackage{subcaption}
+\usepackage{hyperref}
+\usepackage{geometry}
+
+% Configuração das margens
+\geometry{top=3cm, bottom=3cm, left=2.5cm, right=2.5cm}
+
+% Configuração para código C#
+\definecolor{bluekeywords}{rgb}{0,0,1}
+\definecolor{greencomments}{rgb}{0,0.5,0}
+\definecolor{redstrings}{rgb}{0.64,0.08,0.08}
+\definecolor{graynumbers}{rgb}{0.5,0.5,0.5}
+
+\lstset{
+  inputencoding=utf8,
+  extendedchars=true,
+  literate={á}{{\'a}}1 {é}{{\'e}}1 {í}{{\'i}}1 {ó}{{\'o}}1 {ú}{{\'u}}1
+           {â}{{\^a}}1 {ê}{{\^e}}1 {ô}{{\^o}}1
+           {Á}{{\'A}}1 {É}{{\'E}}1 {Í}{{\'I}}1 {Ó}{{\'O}}1 {Ú}{{\'U}}1
+           {ã}{{\~a}}1 {õ}{{\~o}}1 {Ã}{{\~A}}1 {Õ}{{\~O}}1
+           {ç}{{\c{c}}}1 {Ç}{{\c{C}}}1
+           {à}{{\`a}}1 {À}{{\`A}}1,
+  language=[Sharp]C,
+  captionpos=b,
+  tabsize=4,
+  showspaces=false,
+  showstringspaces=false,
+  basicstyle=\ttfamily\small,
+  keywordstyle=\color{bluekeywords},
+  commentstyle=\color{greencomments},
+  stringstyle=\color{redstrings},
+  numbers=left,
+  numberstyle=\tiny\color{graynumbers},
+  frame=single,
+  breaklines=true,
+  breakatwhitespace=true
+}
+
+\title{
+    \textbf{Instituto Politécnico do Cávado e do Ave}\\
+    \textbf{Escola Superior de Tecnologia}\\
+    \vspace{2cm}
+    \textbf{Relatório de Projeto - Fase 2}\\
+    \large Sistema de Gestão de Obra de Construção Civil\\
+    \vspace{1cm}
+    \textit{Unidade Curricular: Programação Orientada a Objetos}
+}
+
+\author{
+    \textbf{Bruno Paiva}\\
+    a31496@alunos.ipca.pt\\
+    \\
+    Licenciatura em Engenharia de Sistemas Informáticos
+}
+
+\date{Dezembro 2025}
+
+\begin{document}
+
+\maketitle
+
+\begin{abstract}
+Este relatório documenta a conclusão da \textbf{Fase 2} do trabalho prático de Programação Orientada a Objetos. O projeto consiste num sistema de gestão de obras de construção civil desenvolvido em C\#.
+Nesta fase, o foco incidiu na implementação da persistência de dados (serialização binária), no desenvolvimento da interface de utilizador (consola), na implementação de cálculos estatísticos e no refinamento da lógica de negócio.
+O resultado é uma aplicação funcional capaz de gerir o ciclo de vida dos recursos de uma obra, armazenar o estado da aplicação entre execuções e gerar relatórios financeiros detalhados.
+\end{abstract}
+
+\tableofcontents
+\newpage
+
+% -------------------------------------------------------------------
+% CAPÍTULO 1: INTRODUÇÃO
+% -------------------------------------------------------------------
+\chapter{Introdução}
+
+\section{Enquadramento}
+Na Fase 1 deste projeto, foi definida a estrutura de classes, interfaces e as exceções customizadas que formam o núcleo (\textit{Core}) da aplicação.
+Nesta segunda fase, o objetivo foi transformar essa estrutura numa aplicação completa e funcional. Isto envolveu a criação de mecanismos para guardar dados, a implementação de regras de negócio mais complexas (como validações e estatísticas) e a criação de uma interface que permite ao utilizador interagir com o sistema.
+
+\section{Objetivos da Fase 2}
+Os principais objetivos atingidos nesta entrega foram:
+\begin{itemize}
+    \item \textbf{Persistência de Dados:} Implementação de leitura e escrita em ficheiros binários para garantir que os dados da obra não se perdem ao fechar o programa.
+    \item \textbf{Interface de Utilizador (UI):} Desenvolvimento de uma aplicação de consola robusta, protegida contra erros de input.
+    \item \textbf{Lógica de Negócio Refinada:} Implementação de cálculos de custos, médias estatísticas e validações de integridade (ex: stock insuficiente, matrículas duplicadas).
+    \item \textbf{Integração:} Ligação entre a camada de apresentação (\texttt{Program.cs}) e a camada de lógica (\texttt{ConstructionWork}).
+\end{itemize}
+
+% -------------------------------------------------------------------
+% CAPÍTULO 2: IMPLEMENTAÇÃO TÉCNICA E LÓGICA
+% -------------------------------------------------------------------
+\chapter{Implementação Técnica e Lógica}
+
+\section{Estrutura de Classes Atualizada}
+A classe \texttt{ConstructionWork} consolidou-se como a "Fachada" (\textit{Facade}) do sistema. Ela centraliza o acesso a todas as listas (Materiais, Mão de Obra, Veículos) e expõe métodos públicos para manipulação segura destes dados.
+
+\subsection{Gestão de Recursos}
+Foram implementados métodos específicos para adicionar e consultar recursos, garantindo o encapsulamento:
+\begin{itemize}
+    \item \textbf{Veículos:} O método \texttt{registerVehicle} verifica duplicados pela matrícula antes de inserir, lançando \texttt{VehicleExistsException} ou retornando \texttt{false} se necessário.
+    \item \textbf{Mão de Obra:} A classe \texttt{Labor} distingue agora entre trabalhadores próprios e subcontratados, permitindo uma análise de custos mais detalhada.
+    \item \textbf{Stock:} A gestão de stock em \texttt{Storage} valida quantidades negativas e a existência de materiais.
+\end{itemize}
+
+\section{Persistência de Dados (Serialização)}
+Para cumprir o requisito de guardar dados, foi criada a classe utilitária \texttt{BinaryManager}.
+
+\subsection{Escolha da Tecnologia}
+Optou-se pela utilização de \texttt{DataContractSerializer}. Esta abordagem permite serializar grafos de objetos complexos mantendo as referências, o que é ideal para a estrutura hierárquica da Obra (Obra $\to$ Listas $\to$ Itens).
+
+As classes foram decoradas com os atributos \texttt{[DataContract]} e os campos a serializar com \texttt{[DataMember]}, garantindo controle total sobre o que é guardado.
+
+\begin{lstlisting}[caption={Exemplo do método genérico de gravação}]
+public static bool saveToBinaryFile<T>(T obj, string filePath)
+{
+    try
+    {
+        // Cria diretorio se nao existir
+        string? directory = Path.GetDirectoryName(filePath);
+        if (directory != null) Directory.CreateDirectory(directory);
+        
+        FileStream fs = new FileStream(filePath, FileMode.Create);
+        DataContractSerializer serializer = new DataContractSerializer(typeof(T));
+        serializer.WriteObject(fs, obj);
+        return true;
+    }
+    catch (Exception ex) { return false; }
+}
+\end{lstlisting}
+
+\section{Cálculos e Estatísticas}
+A aplicação não se limita a registar dados; ela processa informação.
+\begin{itemize}
+    \item \textbf{Arredondamento de Horas:} Na classe \texttt{VehicleUsage}, o \textit{setter} das horas aplica \texttt{Math.Ceiling}, garantindo que frações de hora são cobradas como hora inteira.
+    \item \textbf{Médias:} Foram implementados métodos como \texttt{getAverageLaborCost()} e \texttt{getAverageVehicleUsage()} para fornecer métricas de gestão.
+\end{itemize}
+
+% -------------------------------------------------------------------
+% CAPÍTULO 3: INTERFACE DE UTILIZADOR
+% -------------------------------------------------------------------
+\chapter{Interface de Utilizador (Console)}
+
+\section{Menu Interativo}
+O ficheiro \texttt{Program.cs} implementa um ciclo de vida da aplicação (\textit{Game Loop Pattern}) baseada em menus. O utilizador navega por opções numéricas para realizar operações.
+
+\section{Tratamento de Erros na UI}
+A robustez da aplicação é garantida através de blocos \texttt{try-catch} que envolvem as operações do utilizador. As exceções customizadas criadas na Fase 1 são aqui capturadas para fornecer feedback amigável.
+
+\begin{lstlisting}[caption={Tratamento de exceções no Programa Principal}]
+try {
+    // Logica de interacao
+}
+catch (InvalidQuantityException ex) { 
+    Console.WriteLine($"[ERRO QUANTIDADE]: {ex.Message}"); 
+}
+catch (VehicleNotFoundException ex) { 
+    Console.WriteLine($"[ERRO VEICULO]: {ex.Message}"); 
+}
+\end{lstlisting}
+
+\section{Fluxo de Trabalho}
+O programa verifica sempre se existe uma obra instanciada antes de permitir operações de registo, através do método auxiliar local \texttt{verifyWork(work)}. Caso contrário, lança uma exceção \texttt{ConstructionWorkNotFoundException}, guiando o utilizador a criar ou carregar uma obra primeiro.
+
+
+% -------------------------------------------------------------------
+% CAPÍTULO: TESTES UNITÁRIOS
+% -------------------------------------------------------------------
+\chapter{Testes Unitários}
+
+\section{Metodologia de Teste}
+Para garantir a robustez da aplicação e cumprir os requisitos de qualidade de software, foram implementados testes unitários automatizados. A ferramenta escolhida foi a \textit{framework} \textbf{xUnit}, padrão na indústria para projetos .NET, devido à sua facilidade de integração com o Visual Studio Code e o CLI do .NET.
+
+O objetivo destes testes foi validar a lógica de negócio crítica ("Core"), isolando-a da interface de utilizador, garantindo que os cálculos financeiros e as regras de validação funcionam como esperado.
+
+\section{Cenários de Teste Implementados}
+Foram desenvolvidos testes para cobrir as funcionalidades mais sensíveis do sistema. A classe de testes \texttt{ConstructionTests.cs} valida os seguintes cenários:
+
+\begin{enumerate}
+    \item \textbf{Arredondamento de Horas (Veículos):}
+    Verifica se o sistema arredonda corretamente as horas de uso para cima (ex: 2.1 horas $\to$ 3 horas), garantindo que a cobrança é feita sempre por hora completa iniciada.
+    
+    \item \textbf{Cálculo de Custo Total:}
+    Simula uma obra completa com Materiais e Mão de Obra, verificando se o método \texttt{totalCost()} soma corretamente todas as parcelas.
+    
+    \item \textbf{Validação de Stock Negativo:}
+    Verifica se a exceção \texttt{InvalidQuantityException} é lançada corretamente quando se tenta adicionar uma quantidade negativa ao armazém.
+    
+    \item \textbf{Duplicidade de Veículos:}
+    Garante que o sistema impede (retornando \texttt{false}) o registo de dois veículos com a mesma matrícula.
+\end{enumerate}
+
+\section{Resultados da Execução}
+Os testes foram executados em ambiente local (macOS/.NET 9.0). Como se pode verificar no log de execução abaixo, todos os 4 testes críticos passaram com sucesso, com um tempo de execução total inferior a 1 segundo.
+
+\begin{lstlisting}[basicstyle=\ttfamily\scriptsize, frame=single, caption={Output da consola após execução do comando 'dotnet test'}]
+Restore complete (1.1s)
+  interfaces succeeded (0.2s)
+  binary_manager succeeded (0.2s)
+  custom_exceptions succeeded (0.2s)
+  labor succeeded (0.1s)
+  vehicle succeeded (0.2s)
+  budget succeeded (0.2s)
+  material succeeded (0.2s)
+  vehicle_usage succeeded (0.1s)
+  storage_item succeeded (0.2s)
+  storage succeeded (0.1s)
+  construction_work succeeded (0.1s)
+  Tests succeeded (0.3s) -> Tests/bin/Debug/net9.0/Tests.dll
+
+[xUnit.net 00:00:00.00] xUnit.net VSTest Adapter v2.8.2 (64-bit .NET 9.0.9)
+[xUnit.net 00:00:00.03]   Discovering: Tests
+[xUnit.net 00:00:00.05]   Discovered:  Tests
+[xUnit.net 00:00:00.05]   Starting:    Tests
+[xUnit.net 00:00:00.08]   Finished:    Tests
+  Tests test succeeded (0.6s)
+
+Test summary: total: 4, failed: 0, succeeded: 4, skipped: 0, duration: 0.6s
+Build succeeded with 1 warning(s) in 4.7s
+\end{lstlisting}
+
+A ausência de falhas (\textit{failed: 0}) comprova a estabilidade das classes fundamentais do projeto antes da integração final com a interface de consola.
+
+
+% -------------------------------------------------------------------
+% CAPÍTULO 4: CONCLUSÃO E GITHUB
+% -------------------------------------------------------------------
+\chapter{Conclusão}
+
+\section{Estado do Projeto}
+A Fase 2 foi concluída com sucesso. O sistema cumpre todos os requisitos funcionais estipulados:
+\begin{enumerate}
+    \item Modela corretamente o problema real de gestão de obras.
+    \item Utiliza persistência de dados binária funcional.
+    \item Apresenta uma interface de consola completa para interação.
+    \item Aplica conceitos avançados de POO e tratamento de erros.
+\end{enumerate}
+
+\section{Link do Repositório GitHub}
+Poderá aceder ao código-fonte completo através do seguinte link: 
+\newline\url{https://github.com/yesisr/TP_POO_Fase-2}
+
+\end{document}
